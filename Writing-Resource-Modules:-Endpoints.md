@@ -8,9 +8,9 @@ Endpoints must:
 - implement `Nexcess\Sdk\Resource\Readable`
 - extend from `Nexcess\Sdk\Resource\Endpoint`
 - extend from `Nexcess\Sdk\Resource\ServiceEndpoint`, if its resource is a service
-- implement `Nexcess\Sdk\Resource\Creatable`, if new resources can be created via the Endpoint
-- implement `Nexcess\Sdk\Resource\Updatable`, if resource properties can be updated via the Endpoint
-- implement `Nexcess\Sdk\Resource\Deletable`, if resources can be deleted via the Endpoint
+- implement `Nexcess\Sdk\Resource\Creatable`, if it can create new resources
+- implement `Nexcess\Sdk\Resource\Updatable`, if it can update resource properties
+- implement `Nexcess\Sdk\Resource\Deletable`, if it can delete resources
 
 Endpoint classes might be very simple, depending on what functionality they expose.
 For example, Api Tokens only need to be created, updated, or deleted; there's no other actions to perform on them:
