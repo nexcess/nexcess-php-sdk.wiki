@@ -7,7 +7,7 @@ Endpoints must:
 - be named `Nexcess\Sdk\Resource\<MODULE_NAME>\Endpoint`
 - implement `Nexcess\Sdk\Resource\Readable`
 - extend from `Nexcess\Sdk\Resource\Endpoint`
-- extend from `Nexcess\Sdk\Resource\ServiceEndpoint`, if it accesses a service resource
+- extend from `Nexcess\Sdk\Resource\ServiceEndpoint`, if its resource is a service
 - implement `Nexcess\Sdk\Resource\Creatable`, if new resources can be created via the Endpoint
 - implement `Nexcess\Sdk\Resource\Updatable`, if resource properties can be updated via the Endpoint
 - implement `Nexcess\Sdk\Resource\Deletable`, if resources can be deleted via the Endpoint
