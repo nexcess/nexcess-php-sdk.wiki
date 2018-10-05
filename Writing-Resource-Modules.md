@@ -21,9 +21,7 @@ $id = 5;
 $resource = $endpoint->retrieve($id);
 $resource = $client->SomeResource($id);
 ```
-
 For convenience, Endpoint methods (api actions) are proxied on the Resource.
-Endpoints and Resources both use _fluent interfaces_: when a method would otherwise return void, it should return the instance (`$this`) for method chaining instead.
 The only difference is that, when you call the method on the Resource object, it also calls `wait()` and does not return until it has sync'd with the new state.
 To summarize:
 ```php
@@ -33,6 +31,7 @@ $resource->someAction($arg);
 // performs the same actions as this
 $endpoint->someAction($resource, $arg)->wait();
 ```
+Endpoints and Resources both use _fluent interfaces_: when a method would otherwise return void, it should return the instance (`$this`) for method chaining instead.
 
 Modules may have other classes when needed, for example, a module might have a dedicated `Exception` or `Collection` class.
 
