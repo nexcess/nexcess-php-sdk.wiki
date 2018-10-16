@@ -117,4 +117,26 @@ There are three steps:
   NOTE, the callback may not be invoked at all, if the user doesn't choose to `wait()`.
   Be sure everything still works correctly (less syncing results to the Entity) if the user chooses to "fire and forget."
 
-- return `$this` for fluent method chaining.
+- if there is no other return value, return `$this` for fluent method chaining.
+
+Actions must also include a parameter summary in `getParams()`. By default, this method builds summaries from items in the Endpoint's `_PARAMS` array. 
+```php
+  protected const _PARAMS = [
+    'setPhpVersion' => ['version' => [Util::TYPE_STRING]]
+  ];
+```
+Parameters are listed in an array, indexed by method name. The first item is required and defines the parameter's type using one of the `Util::TYPE_*` constants.  The second item is optional and indicates whether the parameter is required (defaults to `true`). A language file entry is used for the parameter description:
+```json
+{
+  "resource": {
+    "CloudAccount": {
+      "setPhpVersion": {
+        "version": "Target PHP version to use on cloud account. @see CloudAccount::getAvailablePhpVersions()."
+```
+If an action has no parameters, set an empty array.
+
+The parameter summary can also be used to perform basic input validation:
+```php
+  $this->_validateParams($method_name, $inputs);
+```
+`_validateParams` throws if a required input is missing, or if an input is of the wrong type. Note that more fine-grained validation should be deferred to the API; it should not be reproduced by the SDK.
