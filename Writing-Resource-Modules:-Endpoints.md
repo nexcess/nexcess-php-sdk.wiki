@@ -125,7 +125,7 @@ Actions must also include a parameter summary in `getParams()`. By default, this
     'setPhpVersion' => ['version' => [Util::TYPE_STRING]]
   ];
 ```
-Parameters are listed in an array, indexed by method name. The first item is required and defines the parameter's type using one of the `Util::TYPE_*` constants.  The second item is optional and indicates whether the parameter is required (defaults to `true`). A language file entry is used for the parameter description:
+Parameters are listed in an array, indexed by method name. The first item is required and defines the parameter's type using one of the `Util::TYPE_*` constants.  The second item is optional and indicates whether the parameter is required (defaults to `true`). A language file entry, indexed under `resource.{module name}.{method name}.{parameter name}`, is used for the parameter description:
 ```json
 {
   "resource": {
