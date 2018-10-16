@@ -7,10 +7,10 @@ Endpoints must:
 - be named `Nexcess\Sdk\Resource\<MODULE_NAME>\Endpoint`
 - implement `Nexcess\Sdk\Resource\Readable`
 - extend from `Nexcess\Sdk\Resource\Endpoint`
-- extend from `Nexcess\Sdk\Resource\ServiceEndpoint`, if its resource is a service
-- implement `Nexcess\Sdk\Resource\Creatable`, if it can create new resources
-- implement `Nexcess\Sdk\Resource\Updatable`, if it can update resource properties
-- implement `Nexcess\Sdk\Resource\Deletable`, if it can delete resources
+- extend from `Nexcess\Sdk\Resource\ServiceEndpoint`, if its entity is a service
+- implement `Nexcess\Sdk\Resource\Creatable`, if it can create new entities
+- implement `Nexcess\Sdk\Resource\Updatable`, if it can update entity properties
+- implement `Nexcess\Sdk\Resource\Deletable`, if it can delete entities
 
 Endpoint classes might be very simple, depending on what functionality they expose.
 For example, Api Tokens only need to be created, updated, or deleted; there's no other actions to perform on them:
@@ -27,7 +27,7 @@ declare(strict_types  = 1);
 namespace Nexcess\Sdk\Resource\ApiToken;
 
 use Nexcess\Sdk\ {
-  Resource\ApiToken\Resource,
+  Resource\ApiToken\Entity,
   Resource\Create,
   Resource\Createable,
   Resource\Delete,
@@ -49,40 +49,54 @@ class Endpoint
   protected const _URI = 'api-token';
 
   /** {@inheritDoc} */
-  protected const _MODEL_FQCN = Resource::class;
+  protected const _MODEL_FQCN = Entity::class;
 }
 ```
-Note that an Endpoint needs to define the URI it accesses (`api-token`, in this case) and the fully qualified classname of its associated Resource class.
-Where there are no special processes required for creating/updating/deleting a resource, the Endpoint can simply implement the appropriate interface and `use` the appropriate traits.
+Note that an Endpoint needs to define the URI it accesses (`api-token`, in this case) and the fully qualified classname of its associated Entity class.
+Where there are no special processes required for creating/updating/deleting an Entity, the Endpoint can simply implement the appropriate interface and `use` the appropriate traits.
 
 Writing Actions for an Endpoint is not too complicated.
 All actions will basically follow the same format:
 ```php
-/**
- * Switches PHP versions active on an existing cloud account.
- *
- * @param Resource $resource Cloud server instance
- * @param string $version Desired PHP version
- * @return Endpoint $this
- * @throws ApiException If request fails
- */
-public function setPhpVersion(Resource $resource, string $version) : Endpoint {
-  $this->_client->request(
-    'POST',
-    self::_URI . "/{$resource->getId()}",
-    ['json' => ['_action' => 'set-php-version', 'php_version' => $version]]
-  );
+  /**
+   * Switches PHP versions active on an existing cloud account.
+   *
+   * @param Entity $entity Cloud server instance
+   * @param string $version Desired PHP version
+   * @return Endpoint $this
+   * @throws ApiException If request fails
+   */
+  public function setPhpVersion(
+    Entity $entity,
+    string $version
+  ) : Endpoint {
+    $this->_client->request(
+      'POST',
+      self::_URI . "/{$entity->getId()}",
+      ['json' => ['_action' => 'set-php-version', 'php_version' => $version]]
+    );
 
-  $this->_wait(function ($endpoint) use ($resource, $version) {
-    $updated = $endpoint->retrieve($resource->getId());
-    if ($updated->get('php_version') === $version) {
-      $resource->sync(['environment' => $updated->get('environment')]);
-      return true;
-    }
-  });
+    $this->_wait($this->_waitUntilPhpVersion($entity, $version));
 
-  return $this;
-}
+    return $this;
+  }
+
+  /**
+   * Builds callback to wait() for a cloud account to update php versions.
+   *
+   * @param Entity $entity The CloudAccount instance to check
+   * @param string $version The target php version
+   * @return Closure Callback for wait()
+   */
+  protected function _waitUntilPhpVersion(
+    Entity $entity,
+    string $version
+  ) : Closure {
+    return function (Endpoint $endpoint) use ($entity, $version) {
+      $entity->sync($this->_retrieve($entity->getId()));
+      return $entity->get('php_version') === $version;
+    };
+  }
 ```
 There are three steps:
 - make request to API.
@@ -95,12 +109,12 @@ There are three steps:
 
 - sync response from API
   Since many actions that the API will perform are queued (asynchronous), the user may need to wait for the to complete before proceeding.
-  The `_wait()` method allows for this by setting a callback that polls the API and syncs the Resource when it sees everything is ready.
+  The `_wait()` method allows for this by setting a callback that polls the API and syncs the Entity when it sees everything is ready.
 
   If the user chooses to `wait()`, the callback will be invoked periodically until it returns `true`.
-  It will receive the Endpoint as its argument, and can be implemented as a Closure to provide access to the Resource (or other relevant variables).
+  It will receive the Endpoint as its argument, and can be implemented as a Closure to provide access to the Entity (or other relevant variables).
 
   NOTE, the callback may not be invoked at all, if the user doesn't choose to `wait()`.
-  Be sure everything still works correctly (less syncing results to the Resource) if the user chooses to "fire and forget."
+  Be sure everything still works correctly (less syncing results to the Entity) if the user chooses to "fire and forget."
 
 - return `$this` for fluent method chaining.
