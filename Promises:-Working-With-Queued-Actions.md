@@ -32,6 +32,8 @@ The two methods of interest on the Promise are `then` and `wait`.
 - `$onSuccess` is called when the action is successfully completed, and will receive the promised Entity (the `$finishedBackup`, in this example).
 - `$onFailure` (which is omitted here) is called if the action fails (or if there is another error; e.g., if the network connection is lost), and will receive an Exception object.
 
+Handlers are invoked in the order they are provided, and whatever value is returned from one handler will be provided to the next. The value returned from the final handler is what `wait()` will return.
+
 `wait()` begins waiting for the action to complete. Note, if `wait()` is not called, no callbacks will be invoked either; the Promise and `then()` callbacks will simply be discarded.
 
-Promises are _not_ resolved asynchronously. For developers familiar with Promises in Javascript, this might be non-intuitive.
+Also note, Promises are _not_ resolved asynchronously. For developers familiar with Promises in Javascript, this might be non-intuitive.
