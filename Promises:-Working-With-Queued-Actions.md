@@ -18,7 +18,7 @@ $backup = $endpoint->createBackup($cloud);
 ```
 In this code, `$promisedBackup` is a _Promise_. The process of creating a new backup of Cloud Account #1234 has been started successfully. If it is not important to know when the backup is complete, then nothing more needs to be done.
 
-On the other hand, if the backup needs to be downloaded once it is finished, it becomes necessary to wait. Once the Promise is _resolved_ it will provide a Backup entity, which is complete and ready for further actions.
+On the other hand, if it _is_ important (for example, if the backup needs to be downloaded once it is finished), it becomes necessary to wait. Once the Promise is _resolved_ it will provide a Backup entity, which is complete and ready for further actions.
 ```php
 $promisedBackup
   ->then(function ($finishedBackup) {
