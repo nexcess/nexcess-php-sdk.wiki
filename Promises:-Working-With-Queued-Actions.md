@@ -14,7 +14,7 @@ use Nexcess\Sdk\Resource\CloudAccount\Endpoint;
 $endpoint = $client->getEndpoint(Endpoint::moduleName());
 
 $cloud = $endpoint->retrieve(1234);
-$backup = $endpoint->createBackup($cloud);
+$promisedBackup = $endpoint->createBackup($cloud);
 ```
 In this code, `$promisedBackup` is a _Promise_. The process of creating a new backup of Cloud Account #1234 has been started successfully. If it is not important to know when the backup is complete, then nothing more needs to be done.
 
