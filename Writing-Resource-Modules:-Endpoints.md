@@ -56,68 +56,64 @@ Note that an Endpoint needs to define the URI it accesses (`api-token`, in this 
 Where there are no special processes required for creating/updating/deleting an Entity, the Endpoint can simply implement the appropriate interface and `use` the appropriate traits.
 
 Writing Actions for an Endpoint is not too complicated.
-All actions will basically follow the same format:
+Most actions will follow the same basic format:
 ```php
   /**
-   * Switches PHP versions active on an existing cloud account.
+   * Starts an existing cloud server.
    *
-   * @param Entity $entity Cloud server instance
-   * @param string $version Desired PHP version
+   * @param Entity $entity Cloud Server model
    * @return Endpoint $this
    * @throws ApiException If request fails
    */
-  public function setPhpVersion(
-    Entity $entity,
-    string $version
-  ) : Endpoint {
-    $this->_client->request(
-      'POST',
+  public function start(Entity $entity) : PromisedResource {
+    $this->_post(
       self::_URI . "/{$entity->getId()}",
-      ['json' => ['_action' => 'set-php-version', 'php_version' => $version]]
+      ['json' => ['_action' => 'start']]
     );
-
-    $this->_wait($this->_waitUntilPhpVersion($entity, $version));
-
-    return $this;
+    return $this->_buildPromise($entity)
+      ->waitUntil($this->_waitForStart());
   }
-
+```
+There are two steps:
+- make request to Api.
+  This is very similar to how Guzzle works: pass the URI path and any request parameters.
+  The Sdk Client will resolve the full URL and add any required headers.
+  Parameters should (almost) always be provided under the `'json'` key.
+  
+- return a Promise.
+  Because some actions are queued or do not complete immediately, the user may need to wait for the action to complete before proceeding.
+  Returning a Promise allows the user to be sure their code is not invoked until the action completes.
+  
+  When the action is already complete at the time the api response is sent, the Promise can be returned directly.
+  
+  If the action is/may not be complete, the Sdk needs to provide a poller callback that checks on the action's status.
+  The Promise will invoke this function periodically, providing the promised `$entity` as its argument, until it returns `true`.
+  
+```php
   /**
-   * Builds callback to wait() for a cloud account to update php versions.
+   * Builds callback to wait() for a cloud server to turn on.
    *
-   * @param Entity $entity The CloudAccount instance to check
-   * @param string $version The target php version
    * @return Closure Callback for wait()
    */
-  protected function _waitUntilPhpVersion(
-    Entity $entity,
-    string $version
-  ) : Closure {
-    return function (Endpoint $endpoint) use ($entity, $version) {
-      $entity->sync($this->_retrieve($entity->getId()));
-      return $entity->get('php_version') === $version;
+  protected function _waitForStart() : Closure {
+    return function ($entity) {
+      $this->sync($entity);
+      return $entity->get('power_status') === 'on';
     };
   }
 ```
-There are three steps:
-- make request to API.
-  This is very similar to how Guzzle works: pass the HTTP method, the URI path, and any request parameters.
-  The Sdk Client will resolve the full URL and add any required headers.
-  Parameters should (almost) always be provided under the `'json'` key.
+In most cases, the poller method will only do two things:
+- sync the `$entity`'s current state with the Api
+- check some property to determine whether the action has completed
 
-  Remember that because the SDK is a library, not an application, input validation should be deferred to NocWorx.
-  If request data is invalid, NocWorx will return a 422 response, which will cause an Exception to be thrown and the user can handle the situation as desired.
+Returning `true` means the action has completed and polling should stop.
+Returning `false` means the action has not completed and polling should continue.
+Throwing an Exception will cause polling to fail.
+The Promise handles looping, intervals, timeouts, exception handling, and so forth; these should not be handled in the poller callback.
 
-- sync response from API
-  Since many actions that the API will perform are queued (asynchronous), the user may need to wait for the to complete before proceeding.
-  The `_wait()` method allows for this by setting a callback that polls the API and syncs the Entity when it sees everything is ready.
+This polling is done before, and is independent of, any `then()` handlers added by the user. 
+Note that polling _may_ never occur at all — it will only be performed it the user decides it is necessary, and calls `wait()` on the Promise.
 
-  If the user chooses to `wait()`, the callback will be invoked periodically until it returns `true`.
-  It will receive the Endpoint as its argument, and can be implemented as a Closure to provide access to the Entity (or other relevant variables).
-
-  NOTE, the callback may not be invoked at all, if the user doesn't choose to `wait()`.
-  Be sure everything still works correctly (less syncing results to the Entity) if the user chooses to "fire and forget."
-
-- if there is no other return value, return `$this` for fluent method chaining.
 
 Actions must also include a parameter summary in `getParams()`. By default, this method builds summaries from items in the Endpoint's `_PARAMS` array. 
 ```php
