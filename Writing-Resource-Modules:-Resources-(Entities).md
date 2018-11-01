@@ -59,9 +59,7 @@ The implementation of these custom getters/setters is dictated by the needs of t
 These methods may read from the API when necessary, but **must not** create, update, delete, or perform any other API actions whatsoever.
 
 For convenience, Entities should define methods that proxy each of the methods on the associated Endpoint.
-Use the `_getEndpoint()` method to call them, passing the Entity instance along with any args.
-The `wait()` method must always be called by these proxy methods, as the Endpoint is not exposed and the user would otherwise have no opportunity to invoke it.
-The method, if not returning another value, must return `$this` for fluent method chaining.
+Use the `_getEndpoint()` method to call them, passing the Entity instance along with any args, and return the action's returned value directly.
 ```php
   /**
    * Switches PHP version on this cloud account.
@@ -72,8 +70,6 @@ The method, if not returning another value, must return `$this` for fluent metho
    * @throws ApiException If request fails
    */
   public function setPhpVersion(string $version) : Entity {
-    $this->_getEndpoint()->setPhpVersion($this, $version)->wait();
-
-    return $this;
+    return $this->_getEndpoint()->setPhpVersion($this, $version);
   }
 ```
