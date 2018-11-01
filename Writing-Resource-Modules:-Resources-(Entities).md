@@ -58,7 +58,7 @@ These custom methods will also be invoked by the normal `get()`/`set()`/ArrayAcc
 The implementation of these custom getters/setters is dictated by the needs of the Entity, but they should eventually get/set a regular property.
 These methods may read from the API when necessary, but **must not** create, update, delete, or perform any other API actions whatsoever.
 
-For convenience, Entities should define methods that proxy each of the methods on the associated Endpoint.
+For convenience, Entities should define methods that proxy each of the "actions" on their associated Endpoint.
 Use the `_getEndpoint()` method to call them, passing the Entity instance along with any args, and return the action's returned value directly.
 ```php
   /**
