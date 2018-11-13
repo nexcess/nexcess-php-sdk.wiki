@@ -1,4 +1,4 @@
-One of the more complex parts of using the SDK is that, when an action is triggered, it might take some time to actually complete. This is because, rather than trying to hold the http connection open while working, some actions are _queued_ on the server. For example, when you create a Backup of your Cloud Account, you'll get a Backup object, but the actual backup (on the server) will be queued and won't be finished (ready to download) immediately.
+One of the less obvious issues when using the SDK is that, when an action is triggered, it might take some time to actually complete. This is because, rather than trying to hold the http connection open while working, some actions are _queued_ on the server. For example, when you create a Backup of your Cloud Account, you'll get a Backup object, but the actual backup (on the server) will be queued and won't be finished (ready to download) immediately.
 
 Promises
 ========
