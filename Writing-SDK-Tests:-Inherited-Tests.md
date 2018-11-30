@@ -29,7 +29,7 @@ public function testGetParams(string $action, array $expected) {
 
 #### testList
 Covers Endpoint::list().
-Tests that an Endpoint can correctly retrieve and filter lists of objects.
+Tests that an Endpoint can correctly retrieve a list of objects from the API (including that the query string is composed correctly), build a Collection of Models from the response, and ensure the Collection is properly filtered.
 
 Depends on:
 - `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
