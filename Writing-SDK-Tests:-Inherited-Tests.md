@@ -20,18 +20,12 @@ this test method should be extended.
 Call the parent test, and then implement test logic for using `getModel()` with the additional class(es).
 
 #### testGetParams
-Covers Endpoint::getParams().
-Tests that an Endpoint can provide correct validation information and descriptions for parameters required by each of its actions.
-
-Depends on:
-- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
-- `getParamsProvider()`. Each testcase returned must include:
-  - string `$0` The "action" to test getting params for.
-    This is the same as the `__FUNCTION__` name (e.g., "create").
-  - array `$1` Parameter name:details map. Details are:
-    - string `$0` Value type; one of the Util::TYPE_** constants
-    - bool `$1` True if required; false if optional
-    - string `$2` Parameter description
+Set for removal. New tests should stub this test like:
+```php
+public function testGetParams(string $action, array $expected) {
+  $this->markTestSkipped();
+}
+```
 
 #### testList
 Covers Endpoint::list().
