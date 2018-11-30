@@ -48,3 +48,78 @@ Depends on:
 - `_RESOURCE_INSTANCES`. An array of <response resource>:<model data resource> pairs.
   The response resource must contain a json response, as would be returned from `GET /endpoint/<id>`.
   The model data resource must return an array of expected property:value pairs, as would be returned from `$model->toArray(false)`.
+
+
+
+## Models
+ModelTestCase defines the following tests:
+
+#### testArray
+Covers Model::toArray(), Model::toCollapsedArray().
+Tests that a Model correctly serializes its data as an array.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Model being tested.
+- `_RESOURCE_FROMARRAY`. A resource file containing a json response, as would be returned from `GET /endpoint/<id>`.
+- `_RESOURCE_TOARRAY`. A resource file which returns an array of expected property:value pairs, as would be returned from `$model->toArray(false)`.
+- `_RESOURCE_TOCOLLAPSEDARRAY`. A resource file which returns an array of expected property:value pairs, as would be returned from `$model->toCollapsedArray()`.
+
+#### testEquals
+Covers Model::equals().
+Tests that a Model correctly compares itself to other models by type and by id.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
+
+This test is self-contained, but must be overridden if a model implements its own comparison logic (e.g., as CloudAccount\Backup does).
+
+#### testExists
+Covers Model::exists(), Model::offsetExists().
+Tests that a model correctly reports on read-only, writable, and non-existant properties.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
+
+This test is self-contained, but its dataprovider `existsProvider()` must be overridden if a model has a property named "foo" or "bar".
+
+#### testGetId
+Covers Model::getId().
+Tests that a Model reports its id correctly.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
+
+This test is self-contained, but must be overridden if a model has a nonstandard id (e.g., as CloudAccount\Backup does).
+
+#### testGetSet
+Covers Model::get(), Model::offsetGet(), Model::offsetSet(), Model::offsetUnset(), Model::set(), Model::unset().
+Tests that a Model correctly sets and gets a property value, including attempts to set nonexistant or readonly properties or other failure cases.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
+- `_RESOURCE_FROMARRAY`. A resource file containing a json response, as would be returned from `GET /endpoint/<id>`.
+- `_RESOURCE_TOARRAY`. A resource file which returns an array of expected property:value pairs, as would be returned from `$model->toArray(false)`.
+
+If a Model has dedicated `get{someProperty}` or `set{someProperty}` methods,
+those methods should have their own tests,
+but this test may need to be extended or overridden to account for them.
+
+#### testIsReal
+Covers Model::isReal().
+Tests that a Model correctly checks whether it is stored on the API.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
+
+This test is self-contained, but must be overridden if a model implements its own comparison logic (e.g., as CloudAccount\Backup does).
+
+#### testSync
+Covers Model::sync().
+Tests that a Model correctly parses given data and sets property values.
+
+Depends on:
+- `_SUBJECT_FQCN`. The fully qualified classname of the Endpoint being tested.
+- `_RESOURCE_FROMARRAY`. A resource file containing a json response, as would be returned from `GET /endpoint/<id>`.
+- `_RESOURCE_TOARRAY`. A resource file which returns an array of expected property:value pairs, as would be returned from `$model->toArray(false)`.
+
+This test is self-contained, but its dataProvider `syncProvider()` may need to be extended with additional testcases if a Model implements any special logic in sync().
