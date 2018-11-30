@@ -20,7 +20,7 @@ this test method should be extended.
 Call the parent test, and then implement test logic for using `getModel()` with the additional class(es).
 
 #### testGetParams
-Set for removal. New tests should stub this test like:
+Set for removal. New tests should stub this method like:
 ```php
 public function testGetParams(string $action, array $expected) {
   $this->markTestSkipped();
