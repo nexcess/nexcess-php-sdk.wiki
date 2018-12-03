@@ -42,7 +42,7 @@ class Entitiy extends Model {
 }
 ```
 - `_PROPERTY_ALIASES` is an alias: property map.
-  **All** Entities must alias their id as `id`.
+  **All** Entities must alias their id as `id` (this is so `->get('id')` works as the user would expect).
   Other aliases may be made for convenience.
 - `_PROPERTY_NAMES` is a list of properties that are readable and writable.
   This includes the "id" and any properties which can be updated directly.
